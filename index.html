@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="កម្មវិធីគ្រប់គ្រងផ្ទះជួល អ្នកជួល និងការទូទាត់">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>ផ្ទះសុខ — គ្រប់គ្រងផ្ទះជួល</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #788196;
+      --line: #edf0f5;
+      --surface: #ffffff;
+      --canvas: #f6f7fb;
+      --purple: #6658d9;
+      --purple-soft: #f0efff;
+      --green: #199b76;
+      --green-soft: #e7f7f1;
+      --amber: #d58b22;
+      --amber-soft: #fff4e2;
+      --red: #d95f67;
+      --red-soft: #fff0f0;
+      --shadow: 0 8px 26px rgba(29, 38, 66, .045);
+      font-family: "Noto Sans Khmer", "Khmer OS System", "Leelawadee UI", system-ui, sans-serif;
+      color: var(--ink);
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); font-size: 13px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 246px; flex: 0 0 246px; background: var(--surface); border-right: 1px solid var(--line);
+      padding: 27px 16px 18px; display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 32px; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px;
+      color: white; font-size: 21px; background: linear-gradient(145deg, #8277ee, #5d50cd);
+      box-shadow: 0 6px 12px rgba(102, 88, 217, .2);
+    }
+    .brand-name { font-size: 15px; line-height: 1.5; font-weight: 750; letter-spacing: -.3px; }
+    .brand-sub { color: var(--muted); font-size: 10px; }
+    .nav-label { padding: 0 12px; margin: 4px 0 11px; color: #a0a7b6; font-size: 10px; font-weight: 700; letter-spacing: .7px; }
+    .nav { display: grid; gap: 5px; }
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; padding: 11px 12px; border-radius: 10px;
+      display: flex; align-items: center; gap: 12px; text-align: left; color: #737d90; font-size: 12px;
+      transition: background .15s, color .15s;
+    }
+    .nav-btn:hover { background: #f8f8fc; color: var(--ink); }
+    .nav-btn.active { color: var(--purple); background: var(--purple-soft); font-weight: 700; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .nav-count { margin-left: auto; font-size: 10px; }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { margin: 18px 4px 15px; padding: 15px 13px; border-radius: 13px; background: #f7f6ff; }
+    .help-card strong { display: block; font-size: 11px; margin: 7px 0 4px; }
+    .help-card p { color: var(--muted); font-size: 10px; line-height: 1.8; margin: 0 0 9px; }
+    .help-link { border: 0; background: transparent; color: var(--purple); padding: 0; font-size: 10px; font-weight: 700; }
+    .profile { border-top: 1px solid var(--line); padding: 17px 5px 0; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: #e9e5ff; color: #6051cb; font-weight: 800; }
+    .profile-name { font-size: 11px; font-weight: 700; }
+    .profile-role { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .main { flex: 1; min-width: 0; }
+    .topbar {
+      height: 73px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line);
+      padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .crumb { color: var(--muted); font-size: 11px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .today { color: #7a8394; font-size: 10px; }
+    .icon-button { width: 34px; height: 34px; border: 1px solid var(--line); background: white; color: #798195; border-radius: 10px; position: relative; }
+    .dot { width: 6px; height: 6px; background: #f07877; border: 1px solid white; border-radius: 50%; position: absolute; right: 7px; top: 7px; }
+    .content { max-width: 1430px; margin: auto; padding: 30px 36px 45px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 24px; }
+    h1 { font-size: 21px; letter-spacing: -.5px; line-height: 1.55; margin: 0; font-weight: 750; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .primary-btn {
+      border: 0; border-radius: 9px; color: white; background: var(--purple); padding: 10px 15px;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700;
+      box-shadow: 0 5px 12px rgba(102,88,217,.16); transition: transform .15s, background .15s;
+    }
+    .primary-btn:hover { background: #584bc9; transform: translateY(-1px); }
+    .secondary-btn { border: 1px solid var(--line); border-radius: 8px; background: white; padding: 8px 11px; color: #697388; font-size: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .stat-card, .panel { background: var(--surface); border: 1px solid #eef0f5; border-radius: 13px; box-shadow: var(--shadow); }
+    .stat-card { min-height: 126px; padding: 17px 18px 14px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .stat-label { color: #7d8698; font-size: 10px; }
+    .stat-icon { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; }
+    .stat-value { font-size: 23px; letter-spacing: -.7px; line-height: 1.3; font-weight: 760; margin: 8px 0 3px; }
+    .currency-summary { display: flex; flex-direction: column; gap: 1px; }
+    .currency-secondary { color: #788196; font-size: .58em; font-weight: 650; letter-spacing: 0; }
+    .stat-foot { color: #9299a8; font-size: 9px; }
+    .stat-foot .good { color: var(--green); font-weight: 700; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(285px, .85fr); gap: 18px; align-items: start; }
+    .panel { overflow: hidden; }
+    .panel-head { padding: 17px 19px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-size: 12px; font-weight: 750; }
+    .panel-subtitle { color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .text-link { border: 0; background: transparent; color: var(--purple); font-size: 10px; font-weight: 700; padding: 4px; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { color: #989faf; background: #fbfbfd; font-size: 9px; font-weight: 600; padding: 10px 17px; }
+    td { border-top: 1px solid #f1f2f6; padding: 11px 17px; color: #606b7f; font-size: 10px; }
+    .tenant-cell { display: flex; align-items: center; gap: 9px; color: #293248; font-weight: 650; }
+    .mini-avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; color: #6356c8; background: #efedff; font-size: 10px; font-weight: 750; }
+    .unit-small { color: #9aa1ae; font-size: 9px; margin-top: 2px; font-weight: 400; }
+    .status { display: inline-flex; border-radius: 20px; padding: 5px 8px; font-size: 9px; font-weight: 650; }
+    .status-paid { background: var(--green-soft); color: var(--green); }
+    .status-due { background: var(--amber-soft); color: var(--amber); }
+    .status-late { background: var(--red-soft); color: var(--red); }
+    .side-stack { display: grid; gap: 18px; }
+    .occupancy { padding: 3px 19px 18px; }
+    .occupancy-numbers { display: flex; align-items: baseline; justify-content: space-between; margin: 10px 0 11px; }
+    .occupancy-numbers strong { font-size: 23px; }
+    .occupancy-numbers span { color: var(--muted); font-size: 10px; }
+    .progress { background: #f0effb; height: 7px; border-radius: 8px; overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #8478ed, #5f52d1); border-radius: inherit; transition: width .25s; }
+    .occupancy-legend { display: flex; gap: 15px; color: var(--muted); font-size: 9px; margin-top: 13px; }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--purple); }
+    .legend-dot.empty { background: #e5e6ee; }
+    .due-list { padding: 0 18px 9px; }
+    .due-row { display: flex; align-items: center; gap: 9px; border-top: 1px solid #f1f2f6; padding: 11px 0; }
+    .due-date { width: 34px; height: 36px; border-radius: 9px; background: #fff5e8; color: #c4801f; display: grid; place-content: center; text-align: center; flex: 0 0 auto; }
+    .due-date strong { font-size: 12px; line-height: 1; }
+    .due-date span { font-size: 8px; margin-top: 3px; }
+    .due-name { color: #374156; font-size: 10px; font-weight: 700; }
+    .due-unit { color: #9aa1af; font-size: 9px; margin-top: 3px; }
+    .due-amount { margin-left: auto; text-align: right; color: #4a5368; font-size: 10px; font-weight: 700; }
+    .empty-state { color: #969dad; font-size: 10px; text-align: center; padding: 22px 10px; }
+    .section-panel { margin-top: 17px; }
+    .toolbar { padding: 0 18px 13px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .search { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: none; width: 225px; color: var(--ink); font-size: 10px; }
+    .search:focus, input:focus, select:focus { border-color: #9d95eb; box-shadow: 0 0 0 3px rgba(102,88,217,.08); }
+    .filter-select { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: white; color: #697388; outline: none; font-size: 10px; }
+    .table-actions { display: flex; gap: 5px; }
+    .action-btn { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; color: #687288; font-size: 9px; }
+    .action-btn:hover { border-color: #aaa3ec; color: var(--purple); }
+    .action-btn.danger:hover { border-color: #f3b3b3; color: var(--red); }
+    .page-view[hidden] { display: none; }
+    .property-grid { padding: 0 18px 18px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .property-card { border: 1px solid var(--line); border-radius: 11px; padding: 14px; }
+    .property-icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #f1efff; color: var(--purple); font-size: 17px; }
+    .property-name { margin-top: 10px; font-size: 11px; font-weight: 750; }
+    .property-address { color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .property-info { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; color: var(--muted); font-size: 9px; }
+    .property-info strong { color: #384258; }
+    .report-grid { padding: 4px 19px 20px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .report-item { background: #fafaff; border-radius: 10px; padding: 15px; }
+    .report-item span { color: var(--muted); font-size: 9px; }
+    .report-item strong { display: block; font-size: 19px; margin-top: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 5; background: rgba(21,27,45,.4); display: grid; place-items: center; padding: 16px; }
+    .modal-backdrop[hidden] { display: none; }
+    .modal { width: min(440px, 100%); background: white; border-radius: 15px; box-shadow: 0 18px 60px rgba(19,24,43,.22); overflow: hidden; }
+    .modal-head { padding: 18px 21px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; font-size: 14px; }
+    .close-btn { border: 0; background: transparent; color: #8d95a5; font-size: 20px; padding: 0 3px; }
+    .form { padding: 18px 21px 21px; display: grid; gap: 13px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: #667086; font-size: 10px; font-weight: 650; }
+    .field input, .field select { width: 100%; border: 1px solid #e8eaf0; border-radius: 8px; padding: 10px; outline: none; background: white; color: #293248; font-size: 11px; }
+    .form-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
+    .toast { position: fixed; bottom: 20px; right: 22px; background: #25304a; color: white; padding: 11px 16px; border-radius: 9px; box-shadow: var(--shadow); font-size: 11px; z-index: 9; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .top-actions .primary-btn { padding: 9px 11px; }
+    .top-actions .secondary-btn { white-space: nowrap; }
+    .cloud-form-note { color: var(--muted); font-size: 10px; line-height: 1.8; margin: 0; }
+    @media (max-width: 1000px) {
+      .sidebar { width: 205px; flex-basis: 205px; }
+      .content { padding: 25px 22px 35px; }
+      .topbar { padding: 0 22px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .side-stack { grid-template-columns: 1fr 1fr; }
+      .property-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 650px) {
+      .sidebar { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; width: 100%; height: auto; min-height: 0; padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); display: block; border-right: 0; border-top: 1px solid var(--line); }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav { display: flex; width: 100%; justify-content: space-around; gap: 2px; }
+      .nav-btn { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 1px; font-size: 8px; }
+      .nav-btn span:not(.nav-icon) { display: block; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+      .nav-btn .nav-count { display: none; }
+      .nav-icon { width: auto; font-size: 16px; line-height: 1.1; }
+      .main { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+      .topbar { height: 60px; padding: 0 14px; }
+      .today { display: none; }
+      .top-actions { gap: 6px; }
+      .top-actions .button-label { display: none; }
+      .top-actions .primary-btn, .top-actions .secondary-btn { padding: 8px; }
+      .content { padding: 22px 13px 30px; }
+      .page-heading { margin-bottom: 18px; }
+      h1 { font-size: 17px; }
+      .primary-btn { padding: 9px 10px; font-size: 10px; }
+      .stats { gap: 9px; }
+      .stat-card { min-height: 111px; padding: 13px; }
+      .stat-label { font-size: 9px; }
+      .stat-value { font-size: 19px; }
+      .side-stack { grid-template-columns: 1fr; }
+      .property-grid { grid-template-columns: 1fr; }
+      .report-grid { grid-template-columns: 1fr; }
+      .search { width: 100%; }
+      .toolbar { padding-left: 12px; padding-right: 12px; }
+      td, th { padding-left: 11px; padding-right: 11px; }
+      .modal-backdrop { padding: 10px; align-items: end; }
+      .modal { border-radius: 15px 15px 10px 10px; max-height: 90dvh; overflow-y: auto; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">⌂</div>
+        <div><div class="brand-name">ផ្ទះសុខ</div><div class="brand-sub">ប្រព័ន្ធគ្រប់គ្រងផ្ទះជួល</div></div>
+      </div>
+      <div class="nav-label">ម៉ឺនុយ</div>
+      <nav class="nav" aria-label="ម៉ឺនុយមេ">
+        <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">◫</span><span>ផ្ទាំងសង្ខេប</span></button>
+        <button class="nav-btn" data-page="properties"><span class="nav-icon">⌂</span><span>ផ្ទះ និងបន្ទប់</span></button>
+        <button class="nav-btn" data-page="tenants"><span class="nav-icon">♙</span><span>អ្នកជួល</span><span class="nav-count" id="tenant-nav-count"></span></button>
+        <button class="nav-btn" data-page="payments"><span class="nav-icon">＄</span><span>ការទូទាត់</span></button>
+        <button class="nav-btn" data-page="reports"><span class="nav-icon">▤</span><span>របាយការណ៍</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span>💡</span><strong>គន្លឹះសម្រាប់ម្ចាស់ផ្ទះ</strong><p>កត់ត្រាការបង់ប្រាក់រៀងរាល់ខែ ដើម្បីតាមដានចំណូលបានងាយស្រួល។</p><button class="help-link" data-page-link="reports">មើលរបាយការណ៍ →</button></div>
+        <div class="profile"><div class="avatar">ស</div><div><div class="profile-name">ម្ចាស់ផ្ទះ</div><div class="profile-role">អ្នកគ្រប់គ្រង</div></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">គ្រប់គ្រងការជួល&nbsp; / &nbsp;<strong id="breadcrumb">ផ្ទាំងសង្ខេប</strong></div>
+        <div class="top-actions"><span class="today" id="today"></span><button class="secondary-btn" id="sync-open" type="button">☁ <span class="button-label" id="sync-label">សមកាលកម្ម</span></button><button class="primary-btn" id="install-app" type="button">↓ <span class="button-label">ដំឡើង App</span></button></div>
+      </header>
+      <div class="content">
+        <section class="page-view" id="page-dashboard">
+          <div class="page-heading"><div><h1>សួស្តី! សូមស្វាគមន៍ 👋</h1><p class="subtitle">នេះជាស្ថានភាពផ្ទះជួលរបស់អ្នកនៅថ្ងៃនេះ។</p></div><button class="primary-btn" data-action="add-tenant"><span>＋</span> បន្ថែមអ្នកជួល</button></div>
+          <div class="stats">
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">ចំណូលសរុបខែនេះ</span><span class="stat-icon" style="background:#eeecff;color:#6557d5">៛/$</span></div><div class="stat-value" id="stat-income">$0</div><div class="stat-foot"><span class="good">●</span> ពីការបង់ប្រាក់ខែនេះ</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">បន្ទប់កំពុងជួល</span><span class="stat-icon" style="background:#e8f7f1;color:#199b76">⌂</span></div><div class="stat-value" id="stat-occupied">0</div><div class="stat-foot" id="stat-occupied-foot">ក្នុងចំណោម 0 បន្ទប់សរុប</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">រង់ចាំបង់ប្រាក់</span><span class="stat-icon" style="background:#fff4e2;color:#d58b22">◷</span></div><div class="stat-value" id="stat-due">$0</div><div class="stat-foot" id="stat-due-foot">0 អ្នកជួលមិនទាន់បង់</div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-label">អ្នកជួលសរុប</span><span class="stat-icon" style="background:#eaf3ff;color:#4f8ac8">♙</span></div><div class="stat-value" id="stat-tenants">0</div><div class="stat-foot">កិច្ចសន្យាកំពុងដំណើរការ</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head"><div><div class="panel-title">ការទូទាត់ថ្មីៗ</div><div class="panel-subtitle">ប្រតិបត្តិការថ្មីបំផុតរបស់អ្នក</div></div><button class="text-link" data-page-link="payments">មើលទាំងអស់ →</button></div>
+              <div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ផ្ទះ / បន្ទប់</th><th>ថ្ងៃបង់</th><th>ចំនួនទឹកប្រាក់</th><th>ស្ថានភាព</th></tr></thead><tbody id="recent-payments"></tbody></table></div>
+            </section>
+            <div class="side-stack">
+              <section class="panel"><div class="panel-head"><div><div class="panel-title">ស្ថានភាពបន្ទប់</div><div class="panel-subtitle">ទិដ្ឋភាពរួមនៃការកាន់កាប់</div></div></div><div class="occupancy"><div class="occupancy-numbers"><strong id="occupancy-percent">0%</strong><span id="occupancy-count">0 / 0 បន្ទប់</span></div><div class="progress"><div class="progress-fill" id="occupancy-fill"></div></div><div class="occupancy-legend"><span><i class="legend-dot"></i>ជួលហើយ</span><span><i class="legend-dot empty"></i>នៅទំនេរ</span></div></div></section>
+              <section class="panel"><div class="panel-head"><div><div class="panel-title">ការបង់ប្រាក់ជិតដល់</div><div class="panel-subtitle">តាមថ្ងៃកំណត់ប្រចាំខែ</div></div><button class="text-link" data-page-link="tenants">មើលទាំងអស់</button></div><div class="due-list" id="due-list"></div></section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-properties" hidden>
+          <div class="page-heading"><div><h1>ផ្ទះ និងបន្ទប់</h1><p class="subtitle">គ្រប់គ្រងអចលនទ្រព្យ និងចំនួនបន្ទប់របស់អ្នក។</p></div><button class="primary-btn" data-action="add-property">＋ បន្ថែមផ្ទះ</button></div>
+          <section class="panel"><div class="panel-head"><div><div class="panel-title">អចលនទ្រព្យរបស់ខ្ញុំ</div><div class="panel-subtitle" id="property-summary"></div></div></div><div class="property-grid" id="property-grid"></div></section>
+        </section>
+
+        <section class="page-view" id="page-tenants" hidden>
+          <div class="page-heading"><div><h1>អ្នកជួល</h1><p class="subtitle">មើល និងគ្រប់គ្រងព័ត៌មានអ្នកជួលទាំងអស់។</p></div><button class="primary-btn" data-action="add-tenant">＋ បន្ថែមអ្នកជួល</button></div>
+          <section class="panel section-panel"><div class="panel-head"><div><div class="panel-title">បញ្ជីអ្នកជួល</div><div class="panel-subtitle">ព័ត៌មានបន្ទប់ ការជួល និងស្ថានភាពបង់ប្រាក់</div></div></div><div class="toolbar"><input class="search" id="tenant-search" type="search" placeholder="ស្វែងរកឈ្មោះ ឬបន្ទប់..." aria-label="ស្វែងរកអ្នកជួល"><select class="filter-select" id="tenant-filter" aria-label="ត្រងតាមស្ថានភាព"><option value="all">ស្ថានភាពទាំងអស់</option><option value="due">មិនទាន់បង់</option><option value="paid">បានបង់</option></select></div><div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ផ្ទះ / បន្ទប់</th><th>ជួលប្រចាំខែ</th><th>ថ្ងៃកំណត់</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr></thead><tbody id="tenant-table"></tbody></table></div></section>
+        </section>
+
+        <section class="page-view" id="page-payments" hidden>
+          <div class="page-heading"><div><h1>ការទូទាត់</h1><p class="subtitle">ប្រវត្តិចំណូល និងស្ថានភាពការបង់ប្រាក់ប្រចាំខែ។</p></div><button class="primary-btn" data-action="add-payment">＋ កត់ត្រាការបង់ប្រាក់</button></div>
+          <section class="panel section-panel"><div class="panel-head"><div><div class="panel-title">ប្រវត្តិប្រតិបត្តិការ</div><div class="panel-subtitle">ការបង់ប្រាក់ទាំងអស់ដែលបានកត់ត្រា</div></div><select class="filter-select" id="payment-filter" aria-label="ត្រងការទូទាត់"><option value="all">ខែទាំងអស់</option></select></div><div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ផ្ទះ / បន្ទប់</th><th>ថ្ងៃបង់</th><th>ចំនួនទឹកប្រាក់</th><th>វិធីបង់</th><th>ស្ថានភាព</th></tr></thead><tbody id="payment-table"></tbody></table></div></section>
+        </section>
+
+        <section class="page-view" id="page-reports" hidden>
+          <div class="page-heading"><div><h1>របាយការណ៍</h1><p class="subtitle">សង្ខេបចំណូល និងការកាន់កាប់អចលនទ្រព្យរបស់អ្នក។</p></div></div>
+          <section class="panel"><div class="panel-head"><div><div class="panel-title">សង្ខេបខែនេះ</div><div class="panel-subtitle" id="report-month"></div></div></div><div class="report-grid" id="report-grid"></div></section>
+          <section class="panel section-panel"><div class="panel-head"><div><div class="panel-title">ប្រវត្តិការទូទាត់</div><div class="panel-subtitle">បញ្ជីចំណូលដែលបានកត់ត្រា</div></div></div><div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ផ្ទះ / បន្ទប់</th><th>ថ្ងៃបង់</th><th>ចំនួនទឹកប្រាក់</th><th>ស្ថានភាព</th></tr></thead><tbody id="report-table"></tbody></table></div></section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><h2 id="modal-title"></h2><button class="close-btn" data-close aria-label="បិទ">×</button></div>
+      <form class="form" id="modal-form"></form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="sync-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+      <div class="modal-head"><h2 id="sync-title">សមកាលកម្មទិន្នន័យ</h2><button class="close-btn" data-sync-close aria-label="បិទ">×</button></div>
+      <form class="form" id="sync-form"></form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEY = "phteah-sok-rental-v1";
+      const CLOUD_CONFIG_KEY = "phteah-sok-cloud-config-v1";
+      const CLOUD_SESSION_KEY = "phteah-sok-cloud-session-v1";
+      const khMonths = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+      const khDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
+      const now = new Date();
+      const currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+      const initialState = {
+        properties: [
+          { id: "p1", name: "ផ្ទះល្វែង សុខសាន្ត", address: "សង្កាត់បឹងកេងកង ១, ភ្នំពេញ", rooms: 8 },
+          { id: "p2", name: "អគារ ផ្ការំដួល", address: "សង្កាត់ទួលស្វាយព្រៃ ២, ភ្នំពេញ", rooms: 12 },
+          { id: "p3", name: "វីឡា សុភមង្គល", address: "សង្កាត់ចតុមុខ, ភ្នំពេញ", rooms: 4 }
+        ],
+        tenants: [
+          { id: "t1", name: "សុខ វណ្ណា", phone: "012 345 678", propertyId: "p1", unit: "A-01", rent: 220, currency: "USD", dueDay: 5 },
+          { id: "t2", name: "ចាន់ ដារ៉ា", phone: "096 234 5678", propertyId: "p1", unit: "A-02", rent: 180, currency: "USD", dueDay: 10 },
+          { id: "t3", name: "ម៉េង សុភា", phone: "088 456 7890", propertyId: "p2", unit: "B-03", rent: 250, currency: "USD", dueDay: 15 },
+          { id: "t4", name: "លី សុវណ្ណ", phone: "011 456 789", propertyId: "p2", unit: "B-05", rent: 200, currency: "USD", dueDay: 20 },
+          { id: "t5", name: "គឹម រតនា", phone: "097 123 4567", propertyId: "p3", unit: "C-01", rent: 350, currency: "USD", dueDay: 8 }
+        ],
+        payments: [
+          { id: "pay1", tenantId: "t1", amount: 220, currency: "USD", date: isoDay(now), method: "ធនាគារ", month: currentMonth, status: "paid" },
+          { id: "pay2", tenantId: "t3", amount: 250, currency: "USD", date: isoDay(now), method: "សាច់ប្រាក់", month: currentMonth, status: "paid" },
+          { id: "pay3", tenantId: "t4", amount: 200, currency: "USD", date: isoDay(now), method: "ធនាគារ", month: currentMonth, status: "paid" }
+        ]
+      };
+
+      function isoDay(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return initialState;
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Array.isArray(parsed.properties) || !Array.isArray(parsed.tenants) || !Array.isArray(parsed.payments)) throw new Error("Invalid saved data");
+          return parsed;
+        } catch (error) {
+          console.error("Could not load rental data:", error);
+          return initialState;
+        }
+      }
+      function loadStoredValue(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "null"); }
+        catch (error) { console.error("Could not load saved app settings:", error); return null; }
+      }
+      let state = loadState();
+      let activePage = "dashboard";
+      let toastTimer;
+      let cloudConfig = loadStoredValue(CLOUD_CONFIG_KEY);
+      let cloudSession = loadStoredValue(CLOUD_SESSION_KEY);
+      let cloudSaveTimer;
+      let cloudPollTimer;
+      let cloudWriteRevision = 0;
+      let pendingCloudSave = false;
+      let lastCloudUpdatedAt = "";
+      let deferredInstallPrompt = null;
+      const $ = (selector, root) => (root || document).querySelector(selector);
+      const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+      const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const currencyCode = (value) => value === "KHR" ? "KHR" : "USD";
+      const tenantCurrency = (tenant) => currencyCode(tenant && tenant.currency);
+      const money = (value, currency) => {
+        const code = currencyCode(currency);
+        const amount = Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: code === "KHR" ? 0 : 2 });
+        return code === "KHR" ? amount + " ៛" : "$" + amount;
+      };
+      function currencyTotals(items, getAmount, getCurrency) {
+        return items.reduce((totals, item) => {
+          const code = currencyCode(getCurrency(item));
+          totals[code] += Number(getAmount(item) || 0);
+          return totals;
+        }, { USD: 0, KHR: 0 });
+      }
+      function dualMoney(totals) {
+        return '<span class="currency-summary"><span>' + money(totals.USD, "USD") + '</span><span class="currency-secondary">' + money(totals.KHR, "KHR") + "</span></span>";
+      }
+      const paymentCurrency = (payment) => currencyCode(payment.currency);
+      const propertyById = (id) => state.properties.find((property) => property.id === id);
+      const tenantById = (id) => state.tenants.find((tenant) => tenant.id === id);
+      const monthName = (month) => {
+        const parts = (month || currentMonth).split("-");
+        return khMonths[Number(parts[1]) - 1] + " " + parts[0];
+      };
+      const formatDate = (date) => {
+        if (!date) return "—";
+        const parts = date.split("-");
+        return Number(parts[2]) + " " + khMonths[Number(parts[1]) - 1] + " " + parts[0];
+      };
+      const monthPayments = (tenantId, month) => state.payments.filter((payment) => payment.tenantId === tenantId && payment.month === month);
+      const isPaid = (tenantId, month) => monthPayments(tenantId, month).length > 0;
+      const statusBadge = (tenant, month) => {
+        if (isPaid(tenant.id, month)) return '<span class="status status-paid">បានបង់</span>';
+        const late = month === currentMonth && now.getDate() > Number(tenant.dueDay);
+        return '<span class="status ' + (late ? "status-late" : "status-due") + '">' + (late ? "ហួសកំណត់" : "មិនទាន់បង់") + "</span>";
+      };
+      const tenantLocation = (tenant) => {
+        const property = propertyById(tenant.propertyId);
+        return (property ? property.name : "មិនស្គាល់ផ្ទះ") + " · " + tenant.unit;
+      };
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { console.error("Could not save rental data:", error); toast("រក្សាទុកមិនបានទេ។ សូមពិនិត្យទំហំផ្ទុក browser។"); }
+        if (cloudSession && cloudConfig) {
+          pendingCloudSave = true;
+          cloudWriteRevision += 1;
+          clearTimeout(cloudSaveTimer);
+          cloudSaveTimer = setTimeout(() => uploadCloudData(cloudWriteRevision).catch((error) => {
+            console.error("Could not sync rental data:", error);
+            toast("សមកាលកម្មមិនបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត និងសាកម្ដងទៀត។");
+          }), 500);
+        }
+      }
+      function updateSyncLabel() {
+        $("#sync-label").textContent = cloudSession ? "ភ្ជាប់រួច" : "សមកាលកម្ម";
+      }
+      function cloudBaseUrl() {
+        if (!cloudConfig || !cloudConfig.url || !cloudConfig.key) throw new Error("សូមបញ្ចូល Supabase Project URL និង public key ជាមុនសិន។");
+        return cloudConfig.url.replace(/\/+$/, "");
+      }
+      async function authRequest(path, body) {
+        const response = await fetch(cloudBaseUrl() + "/auth/v1/" + path, {
+          method: "POST",
+          headers: { apikey: cloudConfig.key, "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "ការភ្ជាប់គណនីមិនបានជោគជ័យ។");
+        return result;
+      }
+      function saveCloudSession(session) {
+        cloudSession = session;
+        try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify(session)); }
+        catch (error) { console.error("Could not save cloud session:", error); }
+        updateSyncLabel();
+      }
+      async function refreshCloudSession() {
+        const response = await authRequest("token?grant_type=refresh_token", { refresh_token: cloudSession.refresh_token });
+        saveCloudSession(Object.assign({}, response, { expires_at: Date.now() + Number(response.expires_in || 3600) * 1000 }));
+      }
+      async function authorizedCloudFetch(path, options) {
+        if (!cloudSession || !cloudSession.access_token) throw new Error("សូមចូលគណនីសមកាលកម្មម្ដងទៀត។");
+        if (cloudSession.expires_at && Date.now() > cloudSession.expires_at - 60000) await refreshCloudSession();
+        const requestOptions = Object.assign({}, options || {});
+        requestOptions.headers = Object.assign({
+          apikey: cloudConfig.key,
+          Authorization: "Bearer " + cloudSession.access_token
+        }, requestOptions.headers || {});
+        let response = await fetch(cloudBaseUrl() + path, requestOptions);
+        if (response.status === 401 && cloudSession.refresh_token) {
+          await refreshCloudSession();
+          requestOptions.headers.Authorization = "Bearer " + cloudSession.access_token;
+          response = await fetch(cloudBaseUrl() + path, requestOptions);
+        }
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error("Cloud database error (" + response.status + "): " + message.slice(0, 250));
+        }
+        return response.status === 204 ? null : response.json();
+      }
+      function cloudDataPath() {
+        return "/rest/v1/rental_data?select=payload,updated_at&user_id=eq." + encodeURIComponent(cloudSession.user.id);
+      }
+      async function uploadCloudData(revision) {
+        if (!cloudSession || !cloudConfig) return;
+        const snapshot = JSON.parse(JSON.stringify(state));
+        await authorizedCloudFetch("/rest/v1/rental_data?on_conflict=user_id", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ user_id: cloudSession.user.id, payload: snapshot, updated_at: new Date().toISOString() })
+        });
+        lastCloudUpdatedAt = new Date().toISOString();
+        if (revision === cloudWriteRevision) pendingCloudSave = false;
+        else await uploadCloudData(cloudWriteRevision);
+      }
+      async function pullCloudData() {
+        if (!cloudSession || pendingCloudSave) return;
+        const rows = await authorizedCloudFetch(cloudDataPath(), { method: "GET" });
+        if (!rows.length) return;
+        const remote = rows[0];
+        if (remote.updated_at && remote.updated_at !== lastCloudUpdatedAt && (!lastCloudUpdatedAt || remote.updated_at > lastCloudUpdatedAt)) {
+          if (!remote.payload || !Array.isArray(remote.payload.properties) || !Array.isArray(remote.payload.tenants) || !Array.isArray(remote.payload.payments)) {
+            throw new Error("ទិន្នន័យ Cloud មិនមានទម្រង់ត្រឹមត្រូវទេ។");
+          }
+          state = remote.payload;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          lastCloudUpdatedAt = remote.updated_at;
+          render();
+        }
+      }
+      async function initializeCloudData() {
+        const rows = await authorizedCloudFetch(cloudDataPath(), { method: "GET" });
+        if (rows.length) {
+          const remote = rows[0];
+          if (!remote.payload || !Array.isArray(remote.payload.properties) || !Array.isArray(remote.payload.tenants) || !Array.isArray(remote.payload.payments)) {
+            throw new Error("ទិន្នន័យ Cloud មិនមានទម្រង់ត្រឹមត្រូវទេ។");
+          }
+          state = remote.payload;
+          lastCloudUpdatedAt = remote.updated_at || "";
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          await uploadCloudData(cloudWriteRevision);
+        }
+        render();
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = setInterval(() => pullCloudData().catch((error) => {
+          console.error("Could not refresh synced data:", error);
+        }), 20000);
+      }
+      function showSyncModal() {
+        const form = $("#sync-form");
+        const signedIn = cloudSession && cloudSession.user;
+        form.innerHTML =
+          '<div class="field"><label for="cloud-url">Supabase Project URL</label><input id="cloud-url" name="url" type="url" placeholder="https://your-project.supabase.co" value="' + escapeHtml(cloudConfig && cloudConfig.url || "") + '" required></div>' +
+          '<div class="field"><label for="cloud-key">Public anon / publishable key</label><input id="cloud-key" name="key" type="password" autocomplete="off" value="' + escapeHtml(cloudConfig && cloudConfig.key || "") + '" required></div>' +
+          (signedIn ? '<p class="cloud-form-note">បានចូលជា ' + escapeHtml(cloudSession.user.email || "") + '។ ចូលដោយគណនីដូចគ្នានៅគ្រប់ឧបករណ៍ ដើម្បីសមកាលកម្មទិន្នន័យ។</p>' :
+            '<div class="field"><label for="cloud-email">អ៊ីមែល</label><input id="cloud-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="cloud-password">ពាក្យសម្ងាត់</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" minlength="6" required></div>') +
+          '<p class="cloud-form-note">ត្រូវការអ៊ីនធឺណិត។ កំណត់តារាង និងសិទ្ធិឯកជនភាពតាមឯកសារ SETUP.md មុនភ្ជាប់។</p>' +
+          '<div class="form-footer">' +
+          (signedIn ? '<button type="button" class="secondary-btn" id="cloud-signout">ចេញពីគណនី</button>' : '<button type="button" class="secondary-btn" id="cloud-signup">បង្កើតគណនី</button>') +
+          '<button class="primary-btn" type="submit">' + (signedIn ? "ធ្វើសមកាលកម្ម" : "ភ្ជាប់ / ចូល") + "</button></div>";
+        $("#sync-backdrop").hidden = false;
+        const firstInput = $("input", form);
+        if (firstInput) firstInput.focus();
+        form.onsubmit = (event) => { event.preventDefault(); connectCloud("login"); };
+      }
+      async function connectCloud(mode) {
+        const form = $("#sync-form");
+        const data = Object.fromEntries(new FormData(form).entries());
+        try {
+          const projectUrl = new URL(data.url);
+          if (projectUrl.protocol !== "https:" || !data.key.trim()) throw new Error("សូមប្រើ Project URL HTTPS និង public key ត្រឹមត្រូវ។");
+          cloudConfig = { url: projectUrl.origin, key: data.key.trim() };
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+          const auth = await authRequest(mode === "signup" ? "signup" : "token?grant_type=password", {
+            email: data.email,
+            password: data.password
+          });
+          if (!auth.access_token || !auth.user) {
+            toast("បានស្នើបង្កើតគណនី។ សូមបញ្ជាក់អ៊ីមែល រួចចូលម្តងទៀត។");
+            return;
+          }
+          saveCloudSession(Object.assign({}, auth, { expires_at: Date.now() + Number(auth.expires_in || 3600) * 1000 }));
+          await initializeCloudData();
+          $("#sync-backdrop").hidden = true;
+          toast("បានភ្ជាប់ និងសមកាលកម្មទិន្នន័យរួចរាល់");
+        } catch (error) {
+          console.error("Cloud connection failed:", error);
+          toast(error.message || "ភ្ជាប់ Cloud មិនបានទេ។");
+        }
+      }
+      function signOutCloud() {
+        clearInterval(cloudPollTimer);
+        cloudSession = null;
+        lastCloudUpdatedAt = "";
+        localStorage.removeItem(CLOUD_SESSION_KEY);
+        updateSyncLabel();
+        $("#sync-backdrop").hidden = true;
+        toast("បានចេញពីគណនី។ ទិន្នន័យក្នុងឧបករណ៍នេះនៅតែរក្សាទុក។");
+      }
+      function toast(message) {
+        const node = $("#toast");
+        node.textContent = message;
+        node.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+      }
+      function render() {
+        renderDashboard();
+        renderProperties();
+        renderTenants();
+        renderPayments();
+        renderReports();
+        $("#tenant-nav-count").textContent = state.tenants.length;
+      }
+      function renderDashboard() {
+        const dueTenants = state.tenants.filter((tenant) => !isPaid(tenant.id, currentMonth));
+        const monthlyPayments = state.payments.filter((payment) => payment.month === currentMonth);
+        const income = currencyTotals(monthlyPayments, (payment) => payment.amount, paymentCurrency);
+        const outstanding = currencyTotals(dueTenants, (tenant) => tenant.rent, tenantCurrency);
+        const rooms = state.properties.reduce((sum, property) => sum + Number(property.rooms), 0);
+        const occupied = state.tenants.length;
+        $("#stat-income").innerHTML = dualMoney(income);
+        $("#stat-occupied").textContent = occupied + " / " + rooms;
+        $("#stat-occupied-foot").textContent = "ក្នុងចំណោម " + rooms + " បន្ទប់សរុប";
+        $("#stat-due").innerHTML = dualMoney(outstanding);
+        $("#stat-due-foot").textContent = dueTenants.length + " អ្នកជួលមិនទាន់បង់";
+        $("#stat-tenants").textContent = state.tenants.length;
+        $("#occupancy-percent").textContent = (rooms ? Math.round((occupied / rooms) * 100) : 0) + "%";
+        $("#occupancy-count").textContent = occupied + " / " + rooms + " បន្ទប់";
+        $("#occupancy-fill").style.width = Math.min(100, rooms ? (occupied / rooms) * 100 : 0) + "%";
+        const recent = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        $("#recent-payments").innerHTML = recent.length ? recent.map((payment) => paymentRow(payment, false)).join("") : '<tr><td colspan="5"><div class="empty-state">មិនទាន់មានការទូទាត់ទេ</div></td></tr>';
+        const upcoming = state.tenants.filter((tenant) => !isPaid(tenant.id, currentMonth)).slice().sort((a, b) => Number(a.dueDay) - Number(b.dueDay)).slice(0, 4);
+        $("#due-list").innerHTML = upcoming.length ? upcoming.map((tenant) => '<div class="due-row"><div class="due-date"><strong>' + escapeHtml(tenant.dueDay) + '</strong><span>' + escapeHtml(khMonths[now.getMonth()].slice(0, 3)) + '</span></div><div><div class="due-name">' + escapeHtml(tenant.name) + '</div><div class="due-unit">' + escapeHtml(tenant.unit) + '</div></div><div class="due-amount">' + money(tenant.rent, tenantCurrency(tenant)) + "</div></div>").join("") : '<div class="empty-state">មិនមានការបង់ប្រាក់ដែលរង់ចាំទេ 🎉</div>';
+      }
+      function paymentRow(payment, includeMethod) {
+        const tenant = tenantById(payment.tenantId);
+        const tenantCell = tenant ? '<div class="tenant-cell"><span class="mini-avatar">' + escapeHtml(tenant.name.charAt(0)) + '</span><div>' + escapeHtml(tenant.name) + '<div class="unit-small">' + escapeHtml(tenant.phone || "") + "</div></div></div>" : '<span>អ្នកជួលត្រូវបានលុប</span>';
+        const badge = payment.status === "paid" ? '<span class="status status-paid">បានបង់</span>' : '<span class="status status-due">មិនទាន់បង់</span>';
+        return "<tr><td>" + tenantCell + "</td><td>" + escapeHtml(tenant ? tenantLocation(tenant) : "—") + "</td><td>" + formatDate(payment.date) + "</td><td><strong>" + money(payment.amount, paymentCurrency(payment)) + "</strong></td>" + (includeMethod ? "<td>" + escapeHtml(payment.method || "សាច់ប្រាក់") + "</td>" : "") + "<td>" + badge + "</td></tr>";
+      }
+      function renderProperties() {
+        const rooms = state.properties.reduce((sum, property) => sum + Number(property.rooms), 0);
+        $("#property-summary").textContent = state.properties.length + " អចលនទ្រព្យ · " + rooms + " បន្ទប់សរុប";
+        $("#property-grid").innerHTML = state.properties.length ? state.properties.map((property) => {
+          const tenants = state.tenants.filter((tenant) => tenant.propertyId === property.id);
+          const expected = currencyTotals(tenants, (tenant) => tenant.rent, tenantCurrency);
+          return '<article class="property-card"><div class="property-icon">⌂</div><div class="property-name">' + escapeHtml(property.name) + '</div><div class="property-address">⌖ ' + escapeHtml(property.address) + '</div><div class="property-info"><span>បន្ទប់ជួល</span><strong>' + tenants.length + " / " + escapeHtml(property.rooms) + '</strong></div><div class="property-info" style="border-top:0;margin-top:0;padding-top:7px"><span>ចំណូលរំពឹងទុក</span><strong>' + dualMoney(expected) + '</strong></div><div style="display:flex;gap:6px;margin-top:12px"><button class="action-btn" data-action="edit-property" data-id="' + escapeHtml(property.id) + '">កែប្រែ</button><button class="action-btn danger" data-action="delete-property" data-id="' + escapeHtml(property.id) + '">លុប</button></div></article>';
+        }).join("") : '<div class="empty-state">មិនទាន់មានអចលនទ្រព្យទេ។ ចុច “បន្ថែមផ្ទះ” ដើម្បីចាប់ផ្តើម។</div>';
+      }
+      function renderTenants() {
+        const query = ($("#tenant-search").value || "").trim().toLowerCase();
+        const filter = $("#tenant-filter").value;
+        const tenants = state.tenants.filter((tenant) => {
+          const matches = (tenant.name + " " + tenant.phone + " " + tenant.unit + " " + tenantLocation(tenant)).toLowerCase().includes(query);
+          return matches && (filter === "all" || (filter === "paid" ? isPaid(tenant.id, currentMonth) : !isPaid(tenant.id, currentMonth)));
+        });
+        $("#tenant-table").innerHTML = tenants.length ? tenants.map((tenant) => '<tr><td><div class="tenant-cell"><span class="mini-avatar">' + escapeHtml(tenant.name.charAt(0)) + '</span><div>' + escapeHtml(tenant.name) + '<div class="unit-small">' + escapeHtml(tenant.phone || "") + '</div></div></div></td><td>' + escapeHtml(tenantLocation(tenant)) + '</td><td><strong>' + money(tenant.rent, tenantCurrency(tenant)) + '</strong></td><td>ថ្ងៃទី ' + escapeHtml(tenant.dueDay) + '</td><td>' + statusBadge(tenant, currentMonth) + '</td><td><div class="table-actions"><button class="action-btn" data-action="record-tenant-payment" data-id="' + escapeHtml(tenant.id) + '">＋ បង់</button><button class="action-btn" data-action="edit-tenant" data-id="' + escapeHtml(tenant.id) + '">កែ</button><button class="action-btn danger" data-action="delete-tenant" data-id="' + escapeHtml(tenant.id) + '">លុប</button></div></td></tr>').join("") : '<tr><td colspan="6"><div class="empty-state">រកមិនឃើញអ្នកជួលទេ</div></td></tr>';
+      }
+      function renderPayments() {
+        const filter = $("#payment-filter").value;
+        const months = Array.from(new Set(state.payments.map((payment) => payment.month))).sort().reverse();
+        $("#payment-filter").innerHTML = '<option value="all">ខែទាំងអស់</option>' + months.map((month) => '<option value="' + escapeHtml(month) + '">' + escapeHtml(monthName(month)) + "</option>").join("");
+        if (filter !== "all" && months.includes(filter)) $("#payment-filter").value = filter;
+        const selected = $("#payment-filter").value;
+        const payments = state.payments.slice().filter((payment) => selected === "all" || payment.month === selected).sort((a, b) => b.date.localeCompare(a.date));
+        $("#payment-table").innerHTML = payments.length ? payments.map((payment) => paymentRow(payment, true)).join("") : '<tr><td colspan="6"><div class="empty-state">មិនទាន់មានប្រតិបត្តិការទេ</div></td></tr>';
+      }
+      function renderReports() {
+        const paidAmount = currencyTotals(state.payments.filter((payment) => payment.month === currentMonth), (payment) => payment.amount, paymentCurrency);
+        const outstandingTenants = state.tenants.filter((tenant) => !isPaid(tenant.id, currentMonth));
+        const outstanding = currencyTotals(outstandingTenants, (tenant) => tenant.rent, tenantCurrency);
+        const expected = currencyTotals(state.tenants, (tenant) => tenant.rent, tenantCurrency);
+        $("#report-month").textContent = monthName(currentMonth);
+        $("#report-grid").innerHTML = '<div class="report-item"><span>ចំណូលដែលបានទទួល</span><strong style="color:var(--green)">' + dualMoney(paidAmount) + '</strong></div><div class="report-item"><span>ចំណូលមិនទាន់ទទួល</span><strong style="color:var(--amber)">' + dualMoney(outstanding) + '</strong></div><div class="report-item"><span>ចំណូលរំពឹងទុកសរុប</span><strong style="color:var(--purple)">' + dualMoney(expected) + "</strong></div>";
+        const payments = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date));
+        $("#report-table").innerHTML = payments.length ? payments.map((payment) => paymentRow(payment, false)).join("") : '<tr><td colspan="5"><div class="empty-state">មិនទាន់មានប្រតិបត្តិការទេ</div></td></tr>';
+      }
+      const pageNames = { dashboard: "ផ្ទាំងសង្ខេប", properties: "ផ្ទះ និងបន្ទប់", tenants: "អ្នកជួល", payments: "ការទូទាត់", reports: "របាយការណ៍" };
+      function goToPage(page) {
+        if (!pageNames[page]) return;
+        activePage = page;
+        $$(".page-view").forEach((view) => { view.hidden = view.id !== "page-" + page; });
+        $$(".nav-btn").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+        $("#breadcrumb").textContent = pageNames[page];
+      }
+      function openModal(title, fields, onSubmit) {
+        $("#modal-title").textContent = title;
+        const form = $("#modal-form");
+        form.innerHTML = fields + '<div class="form-footer"><button type="button" class="secondary-btn" data-close>បោះបង់</button><button class="primary-btn" type="submit">រក្សាទុក</button></div>';
+        $("#modal-backdrop").hidden = false;
+        const firstInput = $("input, select", form);
+        if (firstInput) firstInput.focus();
+        form.onsubmit = (event) => {
+          event.preventDefault();
+          const data = Object.fromEntries(new FormData(form).entries());
+          if (onSubmit(data) === false) return;
+          $("#modal-backdrop").hidden = true;
+          render();
+        };
+      }
+      const field = (label, name, value, type, required, extra) => '<div class="field"><label for="field-' + name + '">' + label + '</label><input id="field-' + name + '" name="' + name + '" type="' + (type || "text") + '" value="' + escapeHtml(value == null ? "" : value) + '"' + (required === false ? "" : " required") + (extra || "") + "></div>";
+      function currencyField(selected) {
+        const currency = currencyCode(selected);
+        return '<div class="field"><label for="field-currency">រូបិយប័ណ្ណ</label><select id="field-currency" name="currency" required><option value="USD"' + (currency === "USD" ? " selected" : "") + '>ដុល្លារ ($)</option><option value="KHR"' + (currency === "KHR" ? " selected" : "") + '>រៀល (៛)</option></select></div>';
+      }
+      function propertyOptions(selected) {
+        return state.properties.map((property) => '<option value="' + escapeHtml(property.id) + '"' + (property.id === selected ? " selected" : "") + ">" + escapeHtml(property.name) + "</option>").join("");
+      }
+      function openTenantModal(tenant) {
+        if (!state.properties.length) { toast("សូមបន្ថែមផ្ទះជាមុនសិន។"); goToPage("properties"); return; }
+        const isEdit = Boolean(tenant);
+        const propertyField = '<div class="field"><label for="field-propertyId">ផ្ទះ</label><select id="field-propertyId" name="propertyId" required>' + propertyOptions(tenant && tenant.propertyId) + "</select></div>";
+        openModal(isEdit ? "កែប្រែព័ត៌មានអ្នកជួល" : "បន្ថែមអ្នកជួលថ្មី",
+          '<div class="form-row">' + field("ឈ្មោះអ្នកជួល", "name", tenant && tenant.name) + field("លេខទូរស័ព្ទ", "phone", tenant && tenant.phone, "tel", false) + "</div>" +
+          '<div class="form-row">' + propertyField + field("លេខបន្ទប់", "unit", tenant && tenant.unit) + "</div>" +
+          '<div class="form-row">' + field("ថ្លៃជួលប្រចាំខែ", "rent", tenant && tenant.rent, "number", true, ' min="0" step="0.01"') + currencyField(tenantCurrency(tenant)) + "</div>" +
+          field("ថ្ងៃត្រូវបង់ (1–28)", "dueDay", tenant ? tenant.dueDay : 5, "number", true, ' min="1" max="28"'),
+          (data) => {
+            const result = { id: tenant ? tenant.id : "t" + Date.now(), name: data.name.trim(), phone: data.phone.trim(), propertyId: data.propertyId, unit: data.unit.trim(), rent: Number(data.rent), currency: currencyCode(data.currency), dueDay: Number(data.dueDay) };
+            if (isEdit) state.tenants = state.tenants.map((item) => item.id === tenant.id ? result : item); else state.tenants.push(result);
+            saveState(); toast(isEdit ? "បានកែប្រែព័ត៌មានអ្នកជួលរួចរាល់" : "បានបន្ថែមអ្នកជួលរួចរាល់");
+          });
+      }
+      function openPropertyModal(property) {
+        const isEdit = Boolean(property);
+        openModal(isEdit ? "កែប្រែអចលនទ្រព្យ" : "បន្ថែមអចលនទ្រព្យ",
+          field("ឈ្មោះផ្ទះ / អគារ", "name", property && property.name) +
+          field("អាសយដ្ឋាន", "address", property && property.address) +
+          field("ចំនួនបន្ទប់សរុប", "rooms", property && property.rooms, "number", true, ' min="1" step="1"'),
+          (data) => {
+            const result = { id: property ? property.id : "p" + Date.now(), name: data.name.trim(), address: data.address.trim(), rooms: Number(data.rooms) };
+            if (isEdit) state.properties = state.properties.map((item) => item.id === property.id ? result : item); else state.properties.push(result);
+            saveState(); toast(isEdit ? "បានកែប្រែអចលនទ្រព្យរួចរាល់" : "បានបន្ថែមអចលនទ្រព្យរួចរាល់");
+          });
+      }
+      function openPaymentModal(tenantId) {
+        if (!state.tenants.length) { toast("សូមបន្ថែមអ្នកជួលជាមុនសិន។"); goToPage("tenants"); return; }
+        const paymentTenant = tenantById(tenantId) || state.tenants[0];
+        const tenantSelect = '<div class="field"><label for="field-tenantId">អ្នកជួល</label><select id="field-tenantId" name="tenantId" required>' + state.tenants.map((tenant) => '<option value="' + escapeHtml(tenant.id) + '"' + (tenant.id === paymentTenant.id ? " selected" : "") + ">" + escapeHtml(tenant.name + " · " + tenant.unit) + "</option>").join("") + "</select></div>";
+        const methodSelect = '<div class="field"><label for="field-method">វិធីបង់ប្រាក់</label><select id="field-method" name="method"><option>សាច់ប្រាក់</option><option>ធនាគារ</option><option>ABA Pay</option><option>Wing</option></select></div>';
+        openModal("កត់ត្រាការបង់ប្រាក់",
+          tenantSelect + '<div class="form-row">' + field("ចំនួនទឹកប្រាក់", "amount", paymentTenant.rent, "number", true, ' min="0.01" step="0.01"') + currencyField(tenantCurrency(paymentTenant)) + "</div>" +
+          '<div class="form-row">' + field("ថ្ងៃទទួលប្រាក់", "date", isoDay(now), "date") + field("សម្រាប់ខែ", "month", currentMonth, "month") + "</div>" +
+          methodSelect,
+          (data) => {
+            const tenant = tenantById(data.tenantId);
+            const month = data.month;
+            if (!tenant || !month) { toast("សូមបំពេញព័ត៌មានឱ្យបានត្រឹមត្រូវ។"); return false; }
+            if (isPaid(tenant.id, month)) { toast("អ្នកជួលនេះបានបង់សម្រាប់ខែនេះរួចហើយ។"); return false; }
+            state.payments.push({ id: "pay" + Date.now(), tenantId: tenant.id, amount: Number(data.amount), currency: currencyCode(data.currency), date: data.date, method: data.method, month, status: "paid" });
+            saveState(); toast("បានកត់ត្រាការបង់ប្រាក់រួចរាល់");
+          });
+        const amountLabel = $('label[for="field-amount"]');
+        const currencySelect = $("#field-currency");
+        const updatePaymentCurrencyLabel = () => {
+          amountLabel.textContent = "ចំនួនទឹកប្រាក់ (" + (currencyCode(currencySelect.value) === "KHR" ? "រៀល" : "ដុល្លារ") + ")";
+        };
+        currencySelect.addEventListener("change", updatePaymentCurrencyLabel);
+        $("#field-tenantId").addEventListener("change", (event) => {
+          const selectedTenant = tenantById(event.target.value);
+          if (!selectedTenant) return;
+          $("#field-amount").value = selectedTenant.rent;
+          currencySelect.value = tenantCurrency(selectedTenant);
+          updatePaymentCurrencyLabel();
+        });
+        updatePaymentCurrencyLabel();
+      }
+      function confirmDelete(message) { return window.confirm(message); }
+      document.addEventListener("click", (event) => {
+        const pageButton = event.target.closest("[data-page], [data-page-link]");
+        if (pageButton) { goToPage(pageButton.dataset.page || pageButton.dataset.pageLink); return; }
+        if (event.target.closest("[data-close]")) { $("#modal-backdrop").hidden = true; return; }
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const id = button.dataset.id;
+        switch (button.dataset.action) {
+          case "add-tenant": openTenantModal(); break;
+          case "edit-tenant": openTenantModal(tenantById(id)); break;
+          case "delete-tenant":
+            if (confirmDelete("តើអ្នកប្រាកដថាចង់លុបអ្នកជួលនេះមែនទេ? ប្រវត្តិការទូទាត់នឹងត្រូវរក្សាទុក។")) { state.tenants = state.tenants.filter((tenant) => tenant.id !== id); saveState(); render(); toast("បានលុបអ្នកជួលរួចរាល់"); }
+            break;
+          case "record-tenant-payment": openPaymentModal(id); break;
+          case "add-payment": openPaymentModal(); break;
+          case "add-property": openPropertyModal(); break;
+          case "edit-property": openPropertyModal(propertyById(id)); break;
+          case "delete-property":
+            if (state.tenants.some((tenant) => tenant.propertyId === id)) { toast("មិនអាចលុបបានទេ៖ នៅមានអ្នកជួលក្នុងផ្ទះនេះ។"); break; }
+            if (confirmDelete("តើអ្នកប្រាកដថាចង់លុបអចលនទ្រព្យនេះមែនទេ?")) { state.properties = state.properties.filter((property) => property.id !== id); saveState(); render(); toast("បានលុបអចលនទ្រព្យរួចរាល់"); }
+            break;
+        }
+      });
+      $("#tenant-search").addEventListener("input", renderTenants);
+      $("#tenant-filter").addEventListener("change", renderTenants);
+      $("#payment-filter").addEventListener("change", renderPayments);
+      $("#modal-backdrop").addEventListener("click", (event) => { if (event.target.id === "modal-backdrop") event.currentTarget.hidden = true; });
+      $("#sync-open").addEventListener("click", showSyncModal);
+      $("#sync-backdrop").addEventListener("click", (event) => { if (event.target.id === "sync-backdrop") event.currentTarget.hidden = true; });
+      $("#sync-form").addEventListener("click", (event) => {
+        if (event.target.closest("[data-sync-close]")) { $("#sync-backdrop").hidden = true; return; }
+        if (event.target.id === "cloud-signup") connectCloud("signup");
+        if (event.target.id === "cloud-signout") signOutCloud();
+      });
+      document.querySelector("[data-sync-close]").addEventListener("click", () => { $("#sync-backdrop").hidden = true; });
+      $("#install-app").addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice.outcome === "accepted") toast("កំពុងដំឡើងកម្មវិធី…");
+          return;
+        }
+        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+        if (isStandalone) { toast("កម្មវិធីនេះបានដំឡើងរួចហើយ។"); return; }
+        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { toast("នៅ Safari ចុច Share រួចជ្រើស Add to Home Screen។"); return; }
+        if (location.protocol !== "https:" && location.hostname !== "localhost") { toast("ដាក់ App លើ HTTPS ជាមុន ទើបអាចដំឡើងបាន។"); return; }
+        toast("ជ្រើស Install app ឬ Add to Home screen ក្នុងម៉ឺនុយ Browser។");
+      });
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+      window.addEventListener("appinstalled", () => toast("បានដំឡើងផ្ទះសុខរួចរាល់។"));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          $("#modal-backdrop").hidden = true;
+          $("#sync-backdrop").hidden = true;
+        }
+      });
+      $("#today").textContent = khDays[now.getDay()] + " ទី " + now.getDate() + " " + khMonths[now.getMonth()] + " " + now.getFullYear();
+      goToPage(activePage);
+      render();
+      updateSyncLabel();
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./service-worker.js").catch((error) => console.error("Service worker registration failed:", error));
+      }
+      if (cloudSession && cloudConfig) {
+        initializeCloudData().catch((error) => {
+          console.error("Could not restore cloud sync:", error);
+          toast("មិនអាចភ្ជាប់ Cloud បាន។ ទិន្នន័យក្នុងឧបករណ៍នៅតែមាន។");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
