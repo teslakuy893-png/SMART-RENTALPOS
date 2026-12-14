@@ -4,6 +4,7 @@
 
 កម្មវិធីនេះជា Progressive Web App (PWA)។ ត្រូវបើកតាមអាសយដ្ឋាន HTTPS (ឧ. GitHub Pages, Netlify ឬ hosting ផ្សេង) ដើម្បីឱ្យ browser អនុញ្ញាតដំឡើង និងប្រើ offline។
 
+- ចុចប៊ូតុង **ដំឡើង App** ក្នុងកម្មវិធី ដើម្បីបើកការដំឡើង ឬមើលជំហានសម្រាប់ browser។
 - **កុំព្យូទ័រ:** បើកគេហទំព័រដោយ Chrome ឬ Edge រួចចុច **ដំឡើង App**។
 - **Android:** បើក URL ដោយ Chrome រួចចុច **ដំឡើង App** ឬ **Add to Home screen**។
 - **iPhone/iPad:** បើក URL ដោយ Safari → ចុច **Share** → **Add to Home Screen**។
