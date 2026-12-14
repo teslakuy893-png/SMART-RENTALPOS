@@ -159,6 +159,19 @@
     .due-name { color: #374156; font-size: 10px; font-weight: 700; }
     .due-unit { color: #9aa1af; font-size: 9px; margin-top: 3px; }
     .due-amount { margin-left: auto; text-align: right; color: #4a5368; font-size: 10px; font-weight: 700; }
+    .reminder-panel { margin-bottom: 18px; padding: 16px 18px; border: 1px solid #f0dfbd; border-radius: 15px; background: linear-gradient(120deg, #fffaf0, #fffdf8); }
+    .reminder-panel[hidden] { display: none; }
+    .reminder-head { display: flex; align-items: flex-start; gap: 11px; }
+    .reminder-icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; background: #fff0cf; color: #a76b12; font-size: 16px; }
+    .reminder-title { color: #5d451d; font-size: 12px; font-weight: 750; }
+    .reminder-note { color: #87724c; font-size: 10px; line-height: 1.7; margin-top: 4px; }
+    .reminder-list { display: grid; gap: 8px; margin: 12px 0 0 45px; }
+    .reminder-item { display: flex; align-items: center; gap: 10px; border-top: 1px solid #f4ead7; padding-top: 9px; }
+    .reminder-item-main { min-width: 0; }
+    .reminder-item-name { color: #374156; font-size: 11px; font-weight: 700; }
+    .reminder-item-detail { color: #8a795e; font-size: 10px; margin-top: 3px; }
+    .reminder-item .action-btn { margin-left: auto; flex: 0 0 auto; }
+    .payment-safety-note { margin: 0 18px 14px; padding: 11px 13px; border-radius: 10px; background: #f7f6ff; color: #665c9d; font-size: 11px; line-height: 1.7; }
     .empty-state { color: #8791a3; font-size: 11px; text-align: center; padding: 25px 10px; }
     .section-panel { margin-top: 17px; }
     .toolbar { padding: 0 18px 13px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
@@ -311,6 +324,7 @@
       <div class="content">
         <section class="page-view" id="page-dashboard">
           <div class="page-heading dashboard-heading"><div><span class="hero-eyebrow">សង្ខេបប្រចាំថ្ងៃ</span><h1>សួស្តី! សូមស្វាគមន៍ 👋</h1><p class="subtitle">នេះជាស្ថានភាពផ្ទះជួលរបស់អ្នកនៅថ្ងៃនេះ។</p></div><button class="primary-btn" data-action="add-tenant"><span>＋</span> បន្ថែមអ្នកជួល</button></div>
+          <section class="reminder-panel" id="rent-reminders" role="status" aria-live="polite" hidden></section>
           <div class="stats">
             <article class="stat-card"><div class="stat-top"><span class="stat-label">ចំណូលសរុបខែនេះ</span><span class="stat-icon" style="background:#eeecff;color:#6557d5">៛/$</span></div><div class="stat-value" id="stat-income">$0</div><div class="stat-foot"><span class="good">●</span> ពីការបង់ប្រាក់ខែនេះ</div></article>
             <article class="stat-card"><div class="stat-top"><span class="stat-label">បន្ទប់កំពុងជួល</span><span class="stat-icon" style="background:#e8f7f1;color:#199b76">⌂</span></div><div class="stat-value" id="stat-occupied">0</div><div class="stat-foot" id="stat-occupied-foot">ក្នុងចំណោម 0 បន្ទប់សរុប</div></article>
@@ -341,6 +355,7 @@
 
         <section class="page-view" id="page-payments" hidden>
           <div class="page-heading"><div><h1>ការទូទាត់</h1><p class="subtitle">ប្រវត្តិចំណូល និងស្ថានភាពការបង់ប្រាក់ប្រចាំខែ។</p></div><button class="primary-btn" data-action="add-payment">＋ កត់ត្រាការបង់ប្រាក់</button></div>
+          <section class="panel section-panel"><div class="panel-head"><div><div class="panel-title">បំណុលជួលប្រចាំខែ</div><div class="panel-subtitle">វិក្កយបត្រសម្រាប់អ្នកជួលដែលបង្កើតដោយស្វ័យប្រវត្តិ</div></div></div><p class="payment-safety-note">នេះជាការកត់ត្រាបំណុល និងរំលឹកក្នុង App ប៉ុណ្ណោះ។ មិនទាន់មានការដកប្រាក់ Auto Pay ឬផ្ញើសារ Telegram ដោយស្វ័យប្រវត្តិទេ។</p><div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ខែ</th><th>ថ្ងៃត្រូវបង់</th><th>ចំនួនទឹកប្រាក់</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr></thead><tbody id="due-table"></tbody></table></div></section>
           <section class="panel section-panel"><div class="panel-head"><div><div class="panel-title">ប្រវត្តិប្រតិបត្តិការ</div><div class="panel-subtitle">ការបង់ប្រាក់ទាំងអស់ដែលបានកត់ត្រា</div></div><select class="filter-select" id="payment-filter" aria-label="ត្រងការទូទាត់"><option value="all">ខែទាំងអស់</option></select></div><div class="table-wrap"><table><thead><tr><th>អ្នកជួល</th><th>ផ្ទះ / បន្ទប់</th><th>ថ្ងៃបង់</th><th>ចំនួនទឹកប្រាក់</th><th>វិធីបង់</th><th>ស្ថានភាព</th></tr></thead><tbody id="payment-table"></tbody></table></div></section>
         </section>
 
@@ -382,7 +397,7 @@
       const khMonths = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
       const khDays = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
       const now = new Date();
-      const currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+      let currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
       const initialState = {
         properties: [
           { id: "p1", name: "ផ្ទះល្វែង សុខសាន្ត", address: "សង្កាត់បឹងកេងកង ១, ភ្នំពេញ", rooms: 8 },
@@ -400,19 +415,30 @@
           { id: "pay1", tenantId: "t1", amount: 220, currency: "USD", date: isoDay(now), method: "ធនាគារ", month: currentMonth, status: "paid" },
           { id: "pay2", tenantId: "t3", amount: 250, currency: "USD", date: isoDay(now), method: "សាច់ប្រាក់", month: currentMonth, status: "paid" },
           { id: "pay3", tenantId: "t4", amount: 200, currency: "USD", date: isoDay(now), method: "ធនាគារ", month: currentMonth, status: "paid" }
-        ]
+        ],
+        dues: []
       };
 
       function isoDay(date) {
         return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
       }
+      function normalizeRentalData(data) {
+        if (!data || !Array.isArray(data.properties) || !Array.isArray(data.tenants) || !Array.isArray(data.payments)) {
+          throw new Error("Invalid saved data");
+        }
+        if (data.dues === undefined) data.dues = [];
+        else if (!Array.isArray(data.dues) || data.dues.some((due) =>
+          !due || typeof due.id !== "string" || typeof due.tenantId !== "string" ||
+          typeof due.month !== "string" || typeof due.dueDate !== "string" ||
+          !Number.isFinite(Number(due.amount)) || !["USD", "KHR"].includes(due.currency)
+        )) throw new Error("Invalid rent due data");
+        return data;
+      }
       function loadState() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (!saved) return initialState;
-          const parsed = JSON.parse(saved);
-          if (!parsed || !Array.isArray(parsed.properties) || !Array.isArray(parsed.tenants) || !Array.isArray(parsed.payments)) throw new Error("Invalid saved data");
-          return parsed;
+          return normalizeRentalData(JSON.parse(saved));
         } catch (error) {
           console.error("Could not load rental data:", error);
           return initialState;
@@ -427,6 +453,7 @@
       let toastTimer;
       let cloudConfig = loadStoredValue(CLOUD_CONFIG_KEY);
       let cloudSession = loadStoredValue(CLOUD_SESSION_KEY);
+      let cloudReady = false;
       let cloudSaveTimer;
       let cloudPollTimer;
       let cloudWriteRevision = 0;
@@ -465,8 +492,55 @@
         const parts = date.split("-");
         return Number(parts[2]) + " " + khMonths[Number(parts[1]) - 1] + " " + parts[0];
       };
+      const monthKey = (date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+      function refreshCalendarContext() {
+        const previousDate = isoDay(now);
+        const previousMonth = currentMonth;
+        now.setTime(Date.now());
+        currentMonth = monthKey(now);
+        $("#today").textContent = khDays[now.getDay()] + " ទី " + now.getDate() + " " + khMonths[now.getMonth()] + " " + now.getFullYear();
+        if (isoDay(now) !== previousDate || currentMonth !== previousMonth) render();
+      }
+      function rentDueDate(month, dueDay) {
+        const parts = month.split("-").map(Number);
+        return isoDay(new Date(parts[0], parts[1] - 1, Number(dueDay)));
+      }
+      function daysUntilDate(dateString) {
+        const parts = dateString.split("-").map(Number);
+        const dueTimestamp = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+        const todayTimestamp = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((dueTimestamp - todayTimestamp) / 86400000);
+      }
       const monthPayments = (tenantId, month) => state.payments.filter((payment) => payment.tenantId === tenantId && payment.month === month);
       const isPaid = (tenantId, month) => monthPayments(tenantId, month).length > 0;
+      function ensureMonthlyDues() {
+        let changed = false;
+        state.dues = state.dues || [];
+        state.tenants.forEach((tenant) => {
+          const dueId = tenant.id + ":" + currentMonth;
+          const dueDate = rentDueDate(currentMonth, tenant.dueDay);
+          const existing = state.dues.find((due) => due.id === dueId);
+          if (!existing) {
+            state.dues.push({
+              id: dueId,
+              tenantId: tenant.id,
+              month: currentMonth,
+              amount: Number(tenant.rent),
+              currency: tenantCurrency(tenant),
+              dueDate: dueDate
+            });
+            changed = true;
+          } else if (!isPaid(tenant.id, currentMonth) &&
+            (Number(existing.amount) !== Number(tenant.rent) ||
+              existing.currency !== tenantCurrency(tenant) || existing.dueDate !== dueDate)) {
+            existing.amount = Number(tenant.rent);
+            existing.currency = tenantCurrency(tenant);
+            existing.dueDate = dueDate;
+            changed = true;
+          }
+        });
+        if (changed) saveState();
+      }
       const statusBadge = (tenant, month) => {
         if (isPaid(tenant.id, month)) return '<span class="status status-paid">បានបង់</span>';
         const late = month === currentMonth && now.getDate() > Number(tenant.dueDay);
@@ -479,7 +553,7 @@
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         catch (error) { console.error("Could not save rental data:", error); toast("រក្សាទុកមិនបានទេ។ សូមពិនិត្យទំហំផ្ទុក browser។"); }
-        if (cloudSession && cloudConfig) {
+        if (cloudSession && cloudConfig && cloudReady) {
           pendingCloudSave = true;
           cloudWriteRevision += 1;
           clearTimeout(cloudSaveTimer);
@@ -557,10 +631,7 @@
         if (!rows.length) return;
         const remote = rows[0];
         if (remote.updated_at && remote.updated_at !== lastCloudUpdatedAt && (!lastCloudUpdatedAt || remote.updated_at > lastCloudUpdatedAt)) {
-          if (!remote.payload || !Array.isArray(remote.payload.properties) || !Array.isArray(remote.payload.tenants) || !Array.isArray(remote.payload.payments)) {
-            throw new Error("ទិន្នន័យ Cloud មិនមានទម្រង់ត្រឹមត្រូវទេ។");
-          }
-          state = remote.payload;
+          state = normalizeRentalData(remote.payload);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           lastCloudUpdatedAt = remote.updated_at;
           render();
@@ -570,15 +641,13 @@
         const rows = await authorizedCloudFetch(cloudDataPath(), { method: "GET" });
         if (rows.length) {
           const remote = rows[0];
-          if (!remote.payload || !Array.isArray(remote.payload.properties) || !Array.isArray(remote.payload.tenants) || !Array.isArray(remote.payload.payments)) {
-            throw new Error("ទិន្នន័យ Cloud មិនមានទម្រង់ត្រឹមត្រូវទេ។");
-          }
-          state = remote.payload;
+          state = normalizeRentalData(remote.payload);
           lastCloudUpdatedAt = remote.updated_at || "";
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } else {
           await uploadCloudData(cloudWriteRevision);
         }
+        cloudReady = true;
         render();
         clearInterval(cloudPollTimer);
         cloudPollTimer = setInterval(() => pullCloudData().catch((error) => {
@@ -630,6 +699,7 @@
       function signOutCloud() {
         clearInterval(cloudPollTimer);
         cloudSession = null;
+        cloudReady = false;
         lastCloudUpdatedAt = "";
         localStorage.removeItem(CLOUD_SESSION_KEY);
         updateSyncLabel();
@@ -644,6 +714,7 @@
         toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
       }
       function render() {
+        ensureMonthlyDues();
         renderDashboard();
         renderProperties();
         renderTenants();
@@ -667,10 +738,35 @@
         $("#occupancy-percent").textContent = (rooms ? Math.round((occupied / rooms) * 100) : 0) + "%";
         $("#occupancy-count").textContent = occupied + " / " + rooms + " បន្ទប់";
         $("#occupancy-fill").style.width = Math.min(100, rooms ? (occupied / rooms) * 100 : 0) + "%";
+        renderRentReminders();
         const recent = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
         $("#recent-payments").innerHTML = recent.length ? recent.map((payment) => paymentRow(payment, false)).join("") : '<tr><td colspan="5"><div class="empty-state">មិនទាន់មានការទូទាត់ទេ</div></td></tr>';
         const upcoming = state.tenants.filter((tenant) => !isPaid(tenant.id, currentMonth)).slice().sort((a, b) => Number(a.dueDay) - Number(b.dueDay)).slice(0, 4);
         $("#due-list").innerHTML = upcoming.length ? upcoming.map((tenant) => '<div class="due-row"><div class="due-date"><strong>' + escapeHtml(tenant.dueDay) + '</strong><span>' + escapeHtml(khMonths[now.getMonth()].slice(0, 3)) + '</span></div><div><div class="due-name">' + escapeHtml(tenant.name) + '</div><div class="due-unit">' + escapeHtml(tenant.unit) + '</div></div><div class="due-amount">' + money(tenant.rent, tenantCurrency(tenant)) + "</div></div>").join("") : '<div class="empty-state">មិនមានការបង់ប្រាក់ដែលរង់ចាំទេ 🎉</div>';
+      }
+      function renderRentReminders() {
+        const dueSoon = state.dues
+          .filter((due) => due.month === currentMonth && !isPaid(due.tenantId, due.month))
+          .map((due) => ({ due: due, tenant: tenantById(due.tenantId), days: daysUntilDate(due.dueDate) }))
+          .filter((item) => item.tenant && item.days >= 0 && item.days <= 3)
+          .sort((a, b) => a.due.dueDate.localeCompare(b.due.dueDate));
+        const panel = $("#rent-reminders");
+        if (!dueSoon.length) {
+          panel.hidden = true;
+          panel.innerHTML = "";
+          return;
+        }
+        panel.innerHTML = '<div class="reminder-head"><span class="reminder-icon" aria-hidden="true">◷</span><div><div class="reminder-title">រំលឹកបង់ប្រាក់ក្នុង ៣ថ្ងៃ</div><div class="reminder-note">នេះជាការរំលឹកសម្រាប់ម្ចាស់ផ្ទះក្នុង App ប៉ុណ្ណោះ; មិនទាន់ផ្ញើទៅ Telegram ឬដកប្រាក់ស្វ័យប្រវត្តិទេ។</div></div></div><div class="reminder-list">' +
+          dueSoon.map((item) => {
+            const timing = item.days === 0 ? "ដល់ថ្ងៃនេះ" : item.days === 1 ? "ស្អែក" : item.days + " ថ្ងៃទៀត";
+            return '<div class="reminder-item"><div class="reminder-item-main"><div class="reminder-item-name">' +
+              escapeHtml(item.tenant.name) + " · " + escapeHtml(item.tenant.unit) +
+              '</div><div class="reminder-item-detail">ថ្ងៃបង់ ' + formatDate(item.due.dueDate) + " (" + timing + ") · " +
+              money(item.due.amount, item.due.currency) +
+              '</div></div><button class="action-btn" data-action="record-tenant-payment" data-id="' +
+              escapeHtml(item.tenant.id) + '">កត់ត្រាបង់</button></div>';
+          }).join("") + "</div>";
+        panel.hidden = false;
       }
       function paymentRow(payment, includeMethod) {
         const tenant = tenantById(payment.tenantId);
@@ -697,6 +793,7 @@
         $("#tenant-table").innerHTML = tenants.length ? tenants.map((tenant) => '<tr><td><div class="tenant-cell"><span class="mini-avatar">' + escapeHtml(tenant.name.charAt(0)) + '</span><div>' + escapeHtml(tenant.name) + '<div class="unit-small">' + escapeHtml(tenant.phone || "") + '</div></div></div></td><td>' + escapeHtml(tenantLocation(tenant)) + '</td><td><strong>' + money(tenant.rent, tenantCurrency(tenant)) + '</strong></td><td>ថ្ងៃទី ' + escapeHtml(tenant.dueDay) + '</td><td>' + statusBadge(tenant, currentMonth) + '</td><td><div class="table-actions"><button class="action-btn" data-action="record-tenant-payment" data-id="' + escapeHtml(tenant.id) + '">＋ បង់</button><button class="action-btn" data-action="edit-tenant" data-id="' + escapeHtml(tenant.id) + '">កែ</button><button class="action-btn danger" data-action="delete-tenant" data-id="' + escapeHtml(tenant.id) + '">លុប</button></div></td></tr>').join("") : '<tr><td colspan="6"><div class="empty-state">រកមិនឃើញអ្នកជួលទេ</div></td></tr>';
       }
       function renderPayments() {
+        renderDues();
         const filter = $("#payment-filter").value;
         const months = Array.from(new Set(state.payments.map((payment) => payment.month))).sort().reverse();
         $("#payment-filter").innerHTML = '<option value="all">ខែទាំងអស់</option>' + months.map((month) => '<option value="' + escapeHtml(month) + '">' + escapeHtml(monthName(month)) + "</option>").join("");
@@ -704,6 +801,26 @@
         const selected = $("#payment-filter").value;
         const payments = state.payments.slice().filter((payment) => selected === "all" || payment.month === selected).sort((a, b) => b.date.localeCompare(a.date));
         $("#payment-table").innerHTML = payments.length ? payments.map((payment) => paymentRow(payment, true)).join("") : '<tr><td colspan="6"><div class="empty-state">មិនទាន់មានប្រតិបត្តិការទេ</div></td></tr>';
+      }
+      function renderDues() {
+        const dues = state.dues.filter((due) => due.month === currentMonth)
+          .slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        $("#due-table").innerHTML = dues.length ? dues.map((due) => {
+          const tenant = tenantById(due.tenantId);
+          const paid = isPaid(due.tenantId, due.month);
+          const daysUntil = daysUntilDate(due.dueDate);
+          const status = paid ? '<span class="status status-paid">បានបង់</span>' :
+            '<span class="status ' + (daysUntil < 0 ? "status-late" : "status-due") + '">' +
+            (daysUntil < 0 ? "ហួសកំណត់" : "ត្រូវបង់") + "</span>";
+          const action = !paid && tenant ? '<button class="action-btn" data-action="record-tenant-payment" data-id="' +
+            escapeHtml(tenant.id) + '">កត់ត្រាបង់</button>' : "—";
+          const tenantCell = tenant ? '<div class="tenant-cell"><span class="mini-avatar">' +
+            escapeHtml(tenant.name.charAt(0)) + '</span><div>' + escapeHtml(tenant.name) +
+            '<div class="unit-small">' + escapeHtml(tenant.unit) + "</div></div></div>" : "អ្នកជួលត្រូវបានលុប";
+          return "<tr><td>" + tenantCell + "</td><td>" + escapeHtml(monthName(due.month)) +
+            "</td><td>" + formatDate(due.dueDate) + "</td><td><strong>" +
+            money(due.amount, due.currency) + "</strong></td><td>" + status + "</td><td>" + action + "</td></tr>";
+        }).join("") : '<tr><td colspan="6"><div class="empty-state">មិនទាន់មានបំណុលជួលសម្រាប់ខែនេះទេ</div></td></tr>';
       }
       function renderReports() {
         const paidAmount = currencyTotals(state.payments.filter((payment) => payment.month === currentMonth), (payment) => payment.amount, paymentCurrency);
@@ -889,10 +1006,14 @@
           $("#install-backdrop").hidden = true;
         }
       });
-      $("#today").textContent = khDays[now.getDay()] + " ទី " + now.getDate() + " " + khMonths[now.getMonth()] + " " + now.getFullYear();
+      refreshCalendarContext();
       goToPage(activePage);
       render();
       updateSyncLabel();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refreshCalendarContext();
+      });
+      setInterval(refreshCalendarContext, 60000);
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         navigator.serviceWorker.register("./service-worker.js").catch((error) => console.error("Service worker registration failed:", error));
       }
